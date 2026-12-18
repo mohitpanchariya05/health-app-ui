@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SehatPlus — Doctor Appointments &amp; Medicine Reminders | Concept UI</title>
+<meta name="description" content="SehatPlus is a fictional concept UI/UX portfolio project: doctor appointment booking and medicine reminders designed for India.">
+<style>
+  :root{
+    --cream:#FFFBF1; --cream-2:#FFF3D9; --paper:#FFFFFF;
+    --teal-900:#073B36; --teal-800:#0A4F47; --teal-700:#0F766E; --teal-600:#0D9488;
+    --teal-100:#CCFBF1; --mint:#E6F7F0; --mint-2:#D1FAE5;
+    --green:#16A34A; --amber:#F59E0B; --amber-soft:#FEF3C7; --coral:#F97316;
+    --ink:#17302C; --muted:#6B7F7A; --line:#E7EDE6;
+    --radius:24px; --shadow:0 18px 45px rgba(7,59,54,.14); --shadow-sm:0 8px 24px rgba(7,59,54,.09);
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--font);background:var(--cream);color:var(--ink);-webkit-font-smoothing:antialiased}
+  button,input,select{font:inherit}
+  button{cursor:pointer;border:0;background:none;color:inherit}
+  :focus-visible{outline:3px solid rgba(13,148,136,.45);outline-offset:2px;border-radius:10px}
+
+  /* ---------- Page / showcase layout ---------- */
+  .page{min-height:100vh;display:grid;grid-template-columns:1fr;gap:28px;padding:22px 16px 40px;max-width:1180px;margin:0 auto;position:relative}
+  .page::before,.page::after{content:"";position:fixed;border-radius:50%;pointer-events:none;z-index:0}
+  .page::before{width:460px;height:460px;background:radial-gradient(circle,#CCFBF1 0%,transparent 68%);top:-160px;right:-120px;opacity:.8}
+  .page::after{width:420px;height:420px;background:radial-gradient(circle,#FEF3C7 0%,transparent 68%);bottom:-180px;left:-140px;opacity:.9}
+  .showcase,.phone-wrap{position:relative;z-index:1}
+  .showcase{max-width:620px;margin:0 auto;text-align:center}
+  .badge{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);color:var(--teal-800);
+    font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:8px 14px;border-radius:999px;box-shadow:var(--shadow-sm)}
+  .badge i{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
+  .showcase h1{font-size:clamp(38px,7vw,64px);line-height:.98;letter-spacing:-.035em;color:var(--teal-900);margin:20px 0 14px}
+  .showcase h1 em{font-style:normal;color:var(--teal-600)}
+  .showcase h1 .warm{color:var(--coral)}
+  .lede{font-size:17px;line-height:1.65;color:#49635E;max-width:540px;margin:0 auto}
+  .try-list{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:24px 0}
+  .try-list span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:13.5px;font-weight:600;color:var(--teal-800)}
+  .swatches{display:none;gap:12px;margin-top:28px}
+  .swatch{flex:1;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;text-align:left}
+  .swatch b{display:block;height:34px;border-radius:10px;margin-bottom:9px}
+  .swatch strong{font-size:13px;display:block}.swatch small{color:var(--muted);font-size:12px}
+  .concept-note{margin-top:22px;font-size:13px;line-height:1.6;color:var(--muted);background:rgba(255,255,255,.72);
+    border:1px dashed #CBDCD4;border-radius:16px;padding:13px 16px}
+
+  /* ---------- Phone ---------- */
+  .phone-wrap{display:flex;justify-content:center;align-items:flex-start}
+  .phone{width:min(412px,100%);height:min(844px,calc(100vh - 44px));min-height:640px;background:var(--cream);
+    border-radius:42px;box-shadow:0 30px 80px rgba(7,59,54,.28),0 0 0 10px #10201D,0 0 0 12px #2A3B37;
+    overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .statusbar{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:14px 24px 4px;font-size:13px;font-weight:700;color:var(--teal-900)}
+  .status-icons{display:flex;gap:6px;align-items:center}
+  .status-icons svg{display:block}
+  .notch{width:96px;height:24px;background:#10201D;border-radius:999px;margin:0 auto}
+  .screens{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding-bottom:18px}
+  .screens::-webkit-scrollbar{display:none}
+  .screen{display:none;padding:10px 20px 8px;animation:fade .28s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* App header */
+  .app-head{display:flex;justify-content:space-between;align-items:center;padding:8px 0 16px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,var(--teal-600),var(--teal-800));
+    display:grid;place-items:center;color:#fff;box-shadow:0 10px 20px rgba(15,118,110,.32)}
+  .brand strong{font-size:19px;letter-spacing:-.02em;color:var(--teal-900);display:block;line-height:1}
+  .brand small{font-size:11.5px;color:var(--muted);font-weight:600}
+  .icon-btn{width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;position:relative;color:var(--teal-800)}
+  .icon-btn::after{content:"";position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--coral);border:2px solid #fff}
+
+  .greeting h2{font-size:27px;letter-spacing:-.03em;line-height:1.15;color:var(--teal-900)}
+  .greeting p{color:var(--muted);font-size:14.5px;margin-top:6px;line-height:1.5}
+  .greeting .name{color:var(--teal-600)}
+
+  .hero{margin-top:18px;background:linear-gradient(140deg,var(--teal-800),var(--teal-600) 62%,#2BB673);
+    border-radius:28px;padding:20px;color:#fff;position:relative;overflow:hidden}
+  .hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.13)}
+  .hero::before{width:170px;height:170px;right:-55px;top:-70px}
+  .hero::after{width:110px;height:110px;right:52px;bottom:-72px;background:rgba(254,243,199,.22)}
+  .hero>*{position:relative;z-index:1}
+  .hero .kicker{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-100)}
+  .hero h3{font-size:21px;line-height:1.25;letter-spacing:-.02em;margin:7px 0 6px;max-width:270px}
+  .hero p{font-size:13.5px;line-height:1.55;color:#D9F5EC;max-width:280px}
+  .hero button{margin-top:15px;background:#fff;color:var(--teal-800);font-weight:800;font-size:14px;
+    padding:11px 18px;border-radius:999px;box-shadow:0 10px 22px rgba(0,0,0,.16)}
+  .hero button:active{transform:scale(.97)}
+
+  .section-head{display:flex;justify-content:space-between;align-items:baseline;margin:24px 0 13px}
+  .section-head h3{font-size:18px;letter-spacing:-.02em;color:var(--teal-900)}
+  .section-head button{color:var(--teal-700);font-size:13.5px;font-weight:700}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+  .next-card{padding:17px}
+  .next-top{display:flex;gap:13px;align-items:center}
+  .avatar{width:54px;height:54px;flex:0 0 54px;border-radius:18px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px;letter-spacing:.02em}
+  .avatar.sm{width:48px;height:48px;flex-basis:48px;border-radius:16px;font-size:15px}
+  .next-top h4,.doc-info h4{font-size:16px;color:var(--teal-900);letter-spacing:-.01em}
+  .next-top p,.doc-info p{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.4}
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:999px}
+  .pill.green{background:var(--mint-2);color:#166534}.pill.amber{background:var(--amber-soft);color:#92400E}
+  .pill.teal{background:var(--mint);color:var(--teal-800)}.pill.grey{background:#EEF2F0;color:#5B6E68}
+  .next-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+  .next-meta div{background:var(--cream);border-radius:15px;padding:11px 13px}
+  .next-meta small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  .next-meta strong{font-size:13.5px;color:var(--teal-900)}
+
+  .spec-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .spec{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px 4px 11px;text-align:center;transition:.18s}
+  .spec:hover,.spec:active{transform:translateY(-2px);border-color:var(--teal-100);box-shadow:var(--shadow-sm)}
+  .spec .bubble{width:44px;height:44px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;font-size:20px}
+  .spec span{font-size:11.5px;font-weight:700;color:var(--teal-900);line-height:1.2;display:block}
+
+  .med-preview{padding:6px 17px}
+  .med-row{display:flex;align-items:center;gap:12px;padding:13px 0}
+  .med-row + .med-row{border-top:1px solid var(--line)}
+  .med-ico{width:42px;height:42px;flex:0 0 42px;border-radius:14px;background:var(--amber-soft);display:grid;place-items:center;font-size:19px}
+  .med-row h4{font-size:14.5px;color:var(--teal-900)}
+  .med-row p{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .med-row .grow{flex:1;min-width:0}
+  .check{width:34px;height:34px;flex:0 0 34px;border-radius:50%;border:2px solid #C9D8D1;background:#fff;display:grid;place-items:center;color:transparent;transition:.18s}
+  .check.taken{background:var(--green);border-color:var(--green);color:#fff}
+  .med-row.done h4{text-decoration:line-through;color:var(--muted)}
+
+  .doc-scroll{display:flex;gap:13px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;margin:0 -20px;padding-left:20px;padding-right:20px}
+  .doc-scroll::-webkit-scrollbar{display:none}
+  .doc-mini{flex:0 0 196px;padding:16px}
+  .doc-mini h4{font-size:15px;margin-top:11px;color:var(--teal-900)}
+  .doc-mini p{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+  .rating{font-size:12.5px;font-weight:800;color:#B45309;margin-top:8px}
+  .rating span{color:var(--muted);font-weight:600}
+
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--teal-700);color:#fff;
+    font-weight:800;font-size:14.5px;padding:13px 20px;border-radius:999px;transition:.18s;box-shadow:0 10px 22px rgba(15,118,110,.26)}
+  .btn:hover{background:var(--teal-800)} .btn:active{transform:scale(.97)}
+  .btn.block{width:100%} .btn.small{padding:10px 16px;font-size:13.5px}
+  .btn.ghost{background:#fff;color:var(--teal-800);border:1.5px solid var(--line);box-shadow:none}
+  .btn.danger{background:#FFF1F2;color:#BE123C;box-shadow:none;border:1.5px solid #FECDD3}
+  .btn:disabled{background:#CBD8D2;box-shadow:none;cursor:not-allowed}
+
+  /* Search + chips */
+  .screen-title{padding:6px 0 4px}
+  .screen-title h2{font-size:26px;letter-spacing:-.03em;color:var(--teal-900)}
+  .screen-title p{color:var(--muted);font-size:14px;margin-top:5px;line-height:1.5}
+  .search{margin-top:16px;display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);
+    border-radius:999px;padding:0 17px;height:52px;box-shadow:var(--shadow-sm)}
+  .search svg{flex:0 0 auto;color:var(--muted)}
+  .search input{border:0;outline:0;flex:1;font-size:15px;background:none;color:var(--ink);min-width:0}
+  .search input::placeholder{color:#9AB0A8}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 6px;scrollbar-width:none;margin:0 -20px;padding-left:20px;padding-right:20px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;padding:9px 16px;border-radius:999px;background:#fff;border:1.5px solid var(--line);
+    font-size:13.5px;font-weight:700;color:#49635E;transition:.16s}
+  .chip.active{background:var(--teal-800);border-color:var(--teal-800);color:#fff}
+  .result-count{font-size:13px;color:var(--muted);font-weight:600;margin:10px 2px 12px}
+
+  .doc-list{display:flex;flex-direction:column;gap:13px}
+  .doc-card{padding:16px}
+  .doc-main{display:flex;gap:13px}
+  .doc-info{flex:1;min-width:0}
+  .doc-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .doc-foot{display:flex;justify-content:space-between;align-items:center;margin-top:15px;padding-top:14px;border-top:1px dashed var(--line)}
+  .fee strong{font-size:16px;color:var(--teal-900)} .fee small{display:block;font-size:11.5px;color:var(--muted)}
+  .avail{font-size:12px;font-weight:700;color:var(--green);display:flex;align-items:center;gap:5px;margin-top:5px}
+  .avail i{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block}
+  .avail.later{color:#B45309}.avail.later i{background:var(--amber)}
+  .empty{text-align:center;padding:38px 24px;color:var(--muted)}
+  .empty .big{font-size:40px;margin-bottom:10px}
+  .empty h4{color:var(--teal-900);font-size:16px;margin-bottom:6px}
+  .empty p{font-size:13.5px;line-height:1.55}
+
+  /* Appointments */
+  .appt-card{padding:17px;margin-bottom:13px}
+  .appt-head{display:flex;gap:13px;align-items:flex-start}
+  .appt-head .grow{flex:1;min-width:0}
+  .appt-actions{display:flex;gap:9px;margin-top:15px}
+  .appt-actions .btn{flex:1}
+  .token{margin-top:13px;background:var(--mint);border-radius:14px;padding:10px 13px;font-size:12.5px;color:var(--teal-800);font-weight:600;line-height:1.5}
+
+  /* Reminders */
+  .progress-card{padding:18px;margin-top:16px;display:flex;gap:16px;align-items:center}
+  .ring{width:76px;height:76px;flex:0 0 76px;position:relative}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .ring-num{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:16px;color:var(--teal-900)}
+  .progress-card h3{font-size:16.5px;color:var(--teal-900)}
+  .progress-card p{font-size:13px;color:var(--muted);line-height:1.55;margin-top:4px}
+  .reminder-list{padding:6px 17px;margin-top:14px}
+  .add-card{padding:18px;margin-top:14px}
+  .add-card h3{font-size:16px;color:var(--teal-900);margin-bottom:4px}
+  .add-card>p{font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5}
+  .field{margin-bottom:11px}
+  .field label{display:block;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .field input,.field select{width:100%;height:48px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;
+    font-size:15px;background:var(--cream);color:var(--ink);outline:none}
+  .field input:focus,.field select:focus{border-color:var(--teal-600);background:#fff}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .form-error{display:none;background:#FFF1F2;color:#9F1239;font-size:13px;font-weight:600;border-radius:12px;padding:10px 13px;margin-bottom:11px}
+  .form-error.show{display:block}
+
+  /* Bottom nav */
+  .bottom-nav{flex:0 0 auto;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);
+    display:grid;grid-template-columns:repeat(4,1fr);padding:9px 10px calc(12px + env(safe-area-inset-bottom))}
+  .nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border-radius:16px;
+    font-size:11px;font-weight:700;color:#8AA39B;transition:.16s;position:relative}
+  .nav-btn svg{width:23px;height:23px}
+  .nav-btn.active{color:var(--teal-800)}
+  .nav-btn.active::before{content:"";position:absolute;top:-10px;width:34px;height:4px;border-radius:999px;background:var(--teal-600)}
+  .nav-dot{position:absolute;top:4px;right:calc(50% - 19px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;
+    background:var(--coral);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center}
+
+  /* Sheet + modals (inside phone) */
+  .overlay{position:absolute;inset:0;background:rgba(7,42,38,.52);backdrop-filter:blur(2px);z-index:40;
+    opacity:0;pointer-events:none;transition:.25s;display:flex;align-items:flex-end}
+  .overlay.open{opacity:1;pointer-events:auto}
+  .overlay.center{align-items:center;justify-content:center;padding:22px}
+  .sheet{background:var(--cream);width:100%;max-height:88%;overflow-y:auto;border-radius:30px 30px 0 0;padding:12px 22px 26px;
+    transform:translateY(34px);transition:.3s cubic-bezier(.32,.72,.24,1);scrollbar-width:none}
+  .sheet::-webkit-scrollbar{display:none}
+  .overlay.open .sheet{transform:none}
+  .grab{width:44px;height:5px;border-radius:999px;background:#D6E2DC;margin:2px auto 16px}
+  .sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .sheet-head h3{font-size:20px;letter-spacing:-.02em;color:var(--teal-900)}
+  .sheet-head p{font-size:13.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+  .close-x{width:36px;height:36px;flex:0 0 36px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--teal-800);font-size:16px}
+  .book-doc{display:flex;gap:13px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;margin:16px 0 4px}
+  .book-doc h4{font-size:15.5px;color:var(--teal-900)} .book-doc p{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .sheet h5{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--teal-800);margin:20px 0 11px}
+  .visit-toggle{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .visit{padding:13px;border-radius:16px;background:#fff;border:1.5px solid var(--line);text-align:left}
+  .visit strong{font-size:14px;color:var(--teal-900);display:block}
+  .visit small{font-size:12px;color:var(--muted)}
+  .visit.active{border-color:var(--teal-600);background:var(--mint);box-shadow:inset 0 0 0 1px var(--teal-600)}
+  .date-row{display:flex;gap:9px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;margin:0 -22px;padding-left:22px;padding-right:22px}
+  .date-row::-webkit-scrollbar{display:none}
+  .date-pill{flex:0 0 62px;padding:11px 0 10px;border-radius:18px;background:#fff;border:1.5px solid var(--line);text-align:center}
+  .date-pill small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .date-pill strong{display:block;font-size:19px;color:var(--teal-900);margin:2px 0}
+  .date-pill span{font-size:11px;color:var(--muted);font-weight:600}
+  .date-pill.active{background:var(--teal-800);border-color:var(--teal-800)}
+  .date-pill.active small,.date-pill.active strong,.date-pill.active span{color:#fff}
+  .slot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .slot{padding:12px 4px;border-radius:14px;background:#fff;border:1.5px solid var(--line);font-size:13.5px;font-weight:700;color:var(--teal-900);text-align:center}
+  .slot.active{background:var(--teal-700);border-color:var(--teal-700);color:#fff}
+  .slot:disabled{color:#B9C8C1;background:#F1F4F1;text-decoration:line-through;cursor:not-allowed}
+  .sheet .btn.block{margin-top:22px;padding:16px;font-size:15.5px}
+
+  .modal{background:#fff;width:100%;border-radius:28px;padding:24px 22px;transform:translateY(18px) scale(.98);transition:.28s;max-height:90%;overflow-y:auto}
+  .overlay.open .modal{transform:none}
+  .modal h3{font-size:20px;letter-spacing:-.02em;color:var(--teal-900)}
+  .modal>p{font-size:14px;color:var(--muted);line-height:1.55;margin-top:6px}
+  .summary{margin:17px 0;background:var(--cream);border-radius:18px;padding:6px 16px}
+  .summary div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;font-size:14px}
+  .summary div + div{border-top:1px dashed var(--line)}
+  .summary span{color:var(--muted)} .summary strong{color:var(--teal-900);text-align:right}
+  .summary .total strong{color:var(--teal-700);font-size:16px}
+  .modal-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:6px}
+  .success-ico{width:76px;height:76px;margin:4px auto 16px;border-radius:50%;background:var(--mint-2);display:grid;place-items:center;color:var(--green);
+    animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+  .center-text{text-align:center}
+  .booking-id{display:inline-block;margin-top:13px;background:var(--mint);color:var(--teal-800);font-weight:800;
+    font-size:13.5px;letter-spacing:.04em;padding:8px 16px;border-radius:999px}
+
+  .toast{position:absolute;left:50%;bottom:104px;transform:translate(-50%,16px);z-index:60;background:var(--teal-900);color:#fff;
+    font-size:13.5px;font-weight:700;padding:12px 19px;border-radius:999px;box-shadow:var(--shadow);opacity:0;pointer-events:none;
+    transition:.28s;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (min-width:960px){
+    .page{grid-template-columns:1.05fr .95fr;align-items:center;padding:48px 34px;gap:56px}
+    .showcase{text-align:left;margin:0}
+    .lede{margin:0}.try-list{justify-content:flex-start}
+    .swatches{display:flex}
+    .phone{height:min(844px,calc(100vh - 70px))}
+  }
+  @media (max-width:480px){
+    .page{padding:16px 10px 28px}
+    .phone{border-radius:34px;box-shadow:0 22px 55px rgba(7,59,54,.26),0 0 0 6px #10201D;min-height:600px}
+    .showcase h1{font-size:38px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ===== Showcase / case-study panel (desktop) ===== -->
+  <aside class="showcase">
+    <span class="badge"><i></i> Concept project · UI/UX portfolio</span>
+    <h1>Sehat<em>Plus</em><br>Care that feels<br><span class="warm">close to home.</span></h1>
+    <p class="lede">A fictional doctor-appointment and medicine-reminder app designed for families in India — book a trusted doctor in under a minute, and never miss a dose again. This is concept work, not a real client product.</p>
+    <div class="try-list" aria-label="Things to try">
+      <span>🔍 Search &amp; filter doctors</span>
+      <span>🗓️ Book a date &amp; time slot</span>
+      <span>💊 Add a medicine reminder</span>
+      <span>✓ Mark doses as taken</span>
+    </div>
+    <div class="swatches" aria-label="Design system colours">
+      <div class="swatch"><b style="background:#0F766E"></b><strong>Deep Teal</strong><small>#0F766E · primary</small></div>
+      <div class="swatch"><b style="background:#FFFBF1;border:1px solid #E7EDE6"></b><strong>Warm Cream</strong><small>#FFFBF1 · background</small></div>
+      <div class="swatch"><b style="background:#F59E0B"></b><strong>Marigold</strong><small>#F59E0B · reminders</small></div>
+      <div class="swatch"><b style="background:#F97316"></b><strong>Coral</strong><small>#F97316 · alerts</small></div>
+    </div>
+    <p class="concept-note"><strong>Honest label:</strong> SehatPlus, its doctors, clinics and prices are fictional and created for this portfolio piece. No real patients, bookings or medical advice are involved. Try the live prototype in the phone →</p>
+  </aside>
+
+  <!-- ===== Phone prototype ===== -->
+  <main class="phone-wrap">
+    <div class="phone" id="phone">
+      <div class="statusbar" aria-hidden="true">
+        <span id="clock">9:41</span>
+        <span class="notch"></span>
+        <span class="status-icons">
+          <svg width="17" height="11" viewBox="0 0 17 11" fill="#073B36"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1" opacity=".35"/></svg>
+          <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="#073B36" opacity=".4"/><rect x="2" y="2" width="15" height="8" rx="2" fill="#073B36"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4z" fill="#073B36" opacity=".4"/></svg>
+        </span>
+      </div>
+
+      <div class="screens" id="screens">
+
+        <!-- ===== HOME ===== -->
+        <section class="screen active" id="screen-home" aria-label="Home">
+          <div class="app-head">
+            <div class="brand">
+              <span class="logo" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>
+              </span>
+              <span><strong>SehatPlus</strong><small>Pune, Maharashtra</small></span>
+            </div>
+            <button class="icon-btn" id="bellBtn" aria-label="Notifications">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+            </button>
+          </div>
+
+          <div class="greeting">
+            <h2>Namaste, <span class="name">Asha</span> 🙏<br>How are you feeling today?</h2>
+            <p>Your health, your family, one calm place.</p>
+          </div>
+
+          <div class="hero">
+            <p class="kicker">Monsoon health check</p>
+            <h3>Full body checkup at home, from ₹999</h3>
+            <p>Sample collection in 60 minutes across Pune. Reports in 24 hours, explained in simple language.</p>
+            <button id="heroBookBtn">Find a doctor →</button>
+          </div>
+
+          <div class="section-head"><h3>Next appointment</h3><button data-goto="appointments">See all</button></div>
+          <div id="nextAppointment"></div>
+
+          <div class="section-head"><h3>Find care by need</h3><button data-goto="doctors">All doctors</button></div>
+          <div class="spec-grid" id="specGrid"></div>
+
+          <div class="section-head"><h3>Today's medicines</h3><button data-goto="reminders">Reminders</button></div>
+          <div class="card med-preview" id="homeMeds"></div>
+
+          <div class="section-head"><h3>Doctors near you</h3><button data-goto="doctors">See all</button></div>
+          <div class="doc-scroll" id="homeDoctors"></div>
+        </section>
+
+        <!-- ===== DOCTORS ===== -->
+        <section class="screen" id="screen-doctors" aria-label="Doctors">
+          <div class="screen-title">
+            <h2>Find a doctor</h2>
+            <p>Verified clinics near Kothrud, Pune. Fees shown upfront — no surprises.</p>
+          </div>
+          <label class="search">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="doctorSearch" type="search" placeholder="Search doctor, specialty or clinic…" aria-label="Search doctors">
+          </label>
+          <div class="chips" id="specialtyChips" role="tablist" aria-label="Filter by specialty"></div>
+          <p class="result-count" id="resultCount"></p>
+          <div class="doc-list" id="doctorList"></div>
+        </section>
+
+        <!-- ===== APPOINTMENTS ===== -->
+        <section class="screen" id="screen-appointments" aria-label="Appointments">
+          <div class="screen-title">
+            <h2>My appointments</h2>
+            <p>Show your token number at the clinic desk. Arrive 10 minutes early.</p>
+          </div>
+          <div style="height:16px"></div>
+          <div id="appointmentList"></div>
+        </section>
+
+        <!-- ===== REMINDERS ===== -->
+        <section class="screen" id="screen-reminders" aria-label="Medicine reminders">
+          <div class="screen-title">
+            <h2>Medicine reminders</h2>
+            <p>Gentle nudges for you and your family — tap the circle when a dose is taken.</p>
+          </div>
+
+          <div class="card progress-card">
+            <div class="ring" aria-hidden="true">
+              <svg width="76" height="76" viewBox="0 0 76 76">
+                <circle cx="38" cy="38" r="32" fill="none" stroke="#E7EDE6" stroke-width="8"/>
+                <circle id="ringBar" cx="38" cy="38" r="32" fill="none" stroke="#16A34A" stroke-width="8"
+                        stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201"/>
+              </svg>
+              <span class="ring-num" id="ringNum">0/0</span>
+            </div>
+            <div>
+              <h3 id="progressTitle">Today's doses</h3>
+              <p id="progressText">Mark each dose as you take it. Small steps, every day. 💚</p>
+            </div>
+          </div>
+
+          <div class="card reminder-list" id="reminderList"></div>
+
+          <form class="card add-card" id="addReminderForm" novalidate>
+            <h3>Add a reminder</h3>
+            <p>For yourself or a family member. We'll nudge at the right time.</p>
+            <p class="form-error" id="reminderError" role="alert"></p>
+            <div class="field">
+              <label for="medName">Medicine name</label>
+              <input id="medName" type="text" placeholder="e.g. Vitamin D3" autocomplete="off">
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="medDose">Dose</label>
+                <input id="medDose" type="text" placeholder="e.g. 1 tablet" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="medTime">Time</label>
+                <input id="medTime" type="time" value="21:00">
+              </div>
+            </div>
+            <div class="field">
+              <label for="medFor">For whom</label>
+              <select id="medFor">
+                <option>Myself</option><option>Mother</option><option>Father</option>
+                <option>Spouse</option><option>Child</option>
+              </select>
+            </div>
+            <button class="btn block" type="submit">＋ Add reminder</button>
+          </form>
+        </section>
+      </div>
+
+      <!-- Bottom navigation -->
+      <nav class="bottom-nav" aria-label="Main">
+        <button class="nav-btn active" data-tab="home" aria-label="Home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22v-8h6v8"/></svg>
+          Home
+        </button>
+        <button class="nav-btn" data-tab="doctors" aria-label="Doctors">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+          Doctors
+        </button>
+        <button class="nav-btn" data-tab="appointments" aria-label="Appointments">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Visits
+          <span class="nav-dot" id="apptBadge">2</span>
+        </button>
+        <button class="nav-btn" data-tab="reminders" aria-label="Reminders">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7z"/><path d="m8.5 8.5 7 7"/></svg>
+          Reminders
+        </button>
+      </nav>
+
+      <!-- ===== Booking sheet ===== -->
+      <div class="overlay" id="bookingOverlay" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">
+        <div class="sheet">
+          <div class="grab" aria-hidden="true"></div>
+          <div class="sheet-head">
+            <div><h3 id="bookingTitle">Book appointment</h3><p>Pick a day and time that suits you.</p></div>
+            <button class="close-x" data-close="bookingOverlay" aria-label="Close booking">✕</button>
+          </div>
+          <div class="book-doc" id="bookingDoctor"></div>
+
+          <h5>Visit type</h5>
+          <div class="visit-toggle" id="visitToggle">
+            <button class="visit active" data-visit="Clinic visit"><strong>🏥 Clinic visit</strong><small>Meet at the clinic</small></button>
+            <button class="visit" data-visit="Video consult"><strong>📹 Video consult</strong><small>From home, on phone</small></button>
+          </div>
+
+          <h5>Choose a day</h5>
+          <div class="date-row" id="dateRow"></div>
+
+          <h5>Available times</h5>
+          <div class="slot-grid" id="slotGrid"></div>
+
+          <button class="btn block" id="reviewBookingBtn" disabled>Select a time slot</button>
+        </div>
+      </div>
+
+      <!-- ===== Confirm modal ===== -->
+      <div class="overlay center" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="modal">
+          <h3 id="confirmTitle">Confirm your visit</h3>
+          <p>Please check the details. You can cancel free of charge up to 2 hours before.</p>
+          <div class="summary" id="confirmSummary"></div>
+          <div class="modal-actions">
+            <button class="btn ghost" id="backToSlotsBtn">← Back</button>
+            <button class="btn" id="confirmBookingBtn">Confirm booking</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Success modal ===== -->
+      <div class="overlay center" id="successOverlay" role="dialog" aria-modal="true" aria-labelledby="successTitle">
+        <div class="modal center-text">
+          <div class="success-ico" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <h3 id="successTitle">Appointment booked!</h3>
+          <p id="successText">We've sent the details to your phone.</p>
+          <span class="booking-id" id="bookingId"></span>
+          <div style="height:20px"></div>
+          <button class="btn block" id="viewAppointmentsBtn">View my appointments</button>
+          <div style="height:10px"></div>
+          <button class="btn ghost block" data-close="successOverlay">Done</button>
+        </div>
+      </div>
+
+      <!-- ===== Cancel modal ===== -->
+      <div class="overlay center" id="cancelOverlay" role="dialog" aria-modal="true" aria-labelledby="cancelTitle">
+        <div class="modal">
+          <h3 id="cancelTitle">Cancel this appointment?</h3>
+          <p id="cancelText">This slot will be released for other patients.</p>
+          <div style="height:18px"></div>
+          <div class="modal-actions">
+            <button class="btn ghost" data-close="cancelOverlay">Keep it</button>
+            <button class="btn danger" id="confirmCancelBtn">Yes, cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+"use strict";
+/* ================= SehatPlus concept prototype =================
+   Fictional data only. No network calls, no real bookings. */
+
+var DOCTORS = [
+  {id:1,name:"Dr. Meera Kulkarni",specialty:"General Physician",clinic:"Shree Clinic, Kothrud",exp:14,rating:4.9,reviews:842,fee:500,lang:"Marathi · Hindi · English",color:"#0F766E",available:"Today"},
+  {id:2,name:"Dr. Arjun Deshmukh",specialty:"Cardiologist",clinic:"HeartCare Centre, Baner",exp:18,rating:4.8,reviews:621,fee:900,lang:"Hindi · English",color:"#B45309",available:"Today"},
+  {id:3,name:"Dr. Sana Sheikh",specialty:"Dermatologist",clinic:"Glow Skin Studio, Koregaon Park",exp:9,rating:4.9,reviews:1034,fee:700,lang:"Hindi · English · Urdu",color:"#BE185D",available:"Tomorrow"},
+  {id:4,name:"Dr. Rohit Patil",specialty:"Pediatrician",clinic:"Little Steps Clinic, Wakad",exp:11,rating:5.0,reviews:517,fee:600,lang:"Marathi · Hindi",color:"#2563EB",available:"Today"},
+  {id:5,name:"Dr. Kavita Nair",specialty:"Gynecologist",clinic:"Women's Wellness, Aundh",exp:16,rating:4.9,reviews:733,fee:800,lang:"Malayalam · Hindi · English",color:"#7C3AED",available:"Tomorrow"},
+  {id:6,name:"Dr. Vikram Jadhav",specialty:"Orthopedic",clinic:"Bone & Joint Care, Hinjewadi",exp:13,rating:4.7,reviews:398,fee:850,lang:"Marathi · English",color:"#0E7490",available:"Today"},
+  {id:7,name:"Dr. Priya Sharma",specialty:"General Physician",clinic:"City Health Point, Deccan",exp:8,rating:4.8,reviews:466,fee:450,lang:"Hindi · English",color:"#16A34A",available:"Today"},
+  {id:8,name:"Dr. Imran Khan",specialty:"Cardiologist",clinic:"Pulse Hospital, Camp",exp:20,rating:4.8,reviews:902,fee:1000,lang:"Hindi · English · Urdu",color:"#9A3412",available:"Tomorrow"}
+];
+
+var SPECIALTIES = [
+  {label:"General",match:"General Physician",icon:"🩺",bg:"#E6F7F0"},
+  {label:"Heart",match:"Cardiologist",icon:"❤️",bg:"#FEE2E2"},
+  {label:"Skin",match:"Dermatologist",icon:"✨",bg:"#FCE7F3"},
+  {label:"Kids",match:"Pediatrician",icon:"🧒",bg:"#DBEAFE"},
+  {label:"Women",match:"Gynecologist",icon:"🌸",bg:"#EDE9FE"},
+  {label:"Bones",match:"Orthopedic",icon:"🦴",bg:"#FEF3C7"},
+  {label:"All",match:"All",icon:"➕",bg:"#CCFBF1"},
+  {label:"Video",match:"All",icon:"📹",bg:"#FFEDD5"}
+];
+
+var SLOTS = ["09:00 AM","09:30 AM","10:00 AM","10:30 AM","11:30 AM","12:00 PM",
+             "04:00 PM","04:30 PM","05:30 PM","06:00 PM","06:30 PM","07:30 PM"];
+var BOOKED_SLOTS = ["09:30 AM","12:00 PM","05:30 PM"]; /* demo: already taken */
+
+var state = {
+  tab:"home", specialty:"All", query:"",
+  appointments:[
+    {id:"SP-2481",doctorId:1,dateLabel:"Tomorrow",time:"10:00 AM",visit:"Clinic visit",token:7},
+    {id:"SP-2519",doctorId:4,dateLabel:"Sat, this week",time:"11:30 AM",visit:"Clinic visit",token:12,note:"For Aarav — vaccination follow-up"}
+  ],
+  reminders:[
+    {id:1,name:"Metformin 500mg",dose:"1 tablet · after breakfast",time:"08:30 AM",forWhom:"Father",taken:true},
+    {id:2,name:"Vitamin D3",dose:"1 capsule · with lunch",time:"01:00 PM",forWhom:"Myself",taken:false},
+    {id:3,name:"BP tablet (Amlodipine)",dose:"1 tablet · before dinner",time:"08:00 PM",forWhom:"Mother",taken:false}
+  ],
+  booking:{doctor:null,visit:"Clinic visit",dateLabel:"",dateKey:"",time:""},
+  cancelId:null
+};
+
+/* ---------- helpers ---------- */
+function $(id){return document.getElementById(id);}
+function doctorById(id){for(var i=0;i<DOCTORS.length;i++){if(DOCTORS[i].id===id)return DOCTORS[i];}return null;}
+function initials(name){
+  var clean=name.replace("Dr. ","").trim().split(" ");
+  return (clean[0][0]+(clean[1]?clean[1][0]:"")).toUpperCase();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function avatarHtml(doc,small){
+  return '<span class="avatar'+(small?" sm":"")+'" style="background:'+doc.color+'" aria-hidden="true">'+initials(doc.name)+"</span>";
+}
+var toastTimer=null;
+function toast(msg){
+  var t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove("show");},2600);
+}
+function openOverlay(id){$(id).classList.add("open");}
+function closeOverlay(id){$(id).classList.remove("open");}
+
+/* ---------- tabs ---------- */
+function switchTab(tab){
+  state.tab=tab;
+  var screens=document.querySelectorAll(".screen");
+  for(var i=0;i<screens.length;i++){screens[i].classList.remove("active");}
+  $("screen-"+tab).classList.add("active");
+  var navs=document.querySelectorAll(".nav-btn");
+  for(var j=0;j<navs.length;j++){
+    navs[j].classList.toggle("active",navs[j].getAttribute("data-tab")===tab);
+  }
+  $("screens").scrollTop=0;
+}
+
+/* ---------- home ---------- */
+function renderNextAppointment(){
+  var box=$("nextAppointment");
+  if(!state.appointments.length){
+    box.innerHTML='<div class="card empty"><div class="big">🗓️</div><h4>No upcoming visits</h4>'+
+      "<p>When you book a doctor, your next visit will appear here.</p></div>";
+    return;
+  }
+  var a=state.appointments[0], d=doctorById(a.doctorId);
+  box.innerHTML='<div class="card next-card"><div class="next-top">'+avatarHtml(d)+
+    '<div style="flex:1;min-width:0"><h4>'+esc(d.name)+"</h4><p>"+esc(d.specialty)+" · "+esc(d.clinic)+"</p></div>"+
+    '<span class="pill green">Confirmed</span></div>'+
+    '<div class="next-meta"><div><small>When</small><strong>'+esc(a.dateLabel)+" · "+esc(a.time)+"</strong></div>"+
+    "<div><small>Token number</small><strong>#"+a.token+" · "+esc(a.visit)+"</strong></div></div></div>";
+}
+function renderSpecialties(){
+  $("specGrid").innerHTML=SPECIALTIES.map(function(s){
+    return '<button class="spec" data-spec="'+esc(s.match)+'" aria-label="Find '+esc(s.label)+' doctors">'+
+      '<span class="bubble" style="background:'+s.bg+'" aria-hidden="true">'+s.icon+"</span><span>"+esc(s.label)+"</span></button>";
+  }).join("");
+}
+function medRowHtml(r,compact){
+  return '<div class="med-row'+(r.taken?" done":"")+'">'+
+    '<span class="med-ico" aria-hidden="true">💊</span>'+
+    '<div class="grow"><h4>'+esc(r.name)+"</h4><p>"+esc(r.dose)+" · "+esc(r.time)+
+    (compact?"":" · For "+esc(r.forWhom))+"</p></div>"+
+    '<button class="check'+(r.taken?" taken":"")+'" data-toggle-med="'+r.id+'" '+
+    'aria-label="Mark '+esc(r.name)+(r.taken?" as not taken":" as taken")+'" aria-pressed="'+r.taken+'">'+
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'+
+    "</button></div>";
+}
+function renderHomeMeds(){
+  $("homeMeds").innerHTML=state.reminders.slice(0,3).map(function(r){return medRowHtml(r,true);}).join("") ||
+    '<div class="empty"><p>No reminders yet.</p></div>';
+}
+function renderHomeDoctors(){
+  $("homeDoctors").innerHTML=DOCTORS.slice(0,5).map(function(d){
+    return '<div class="card doc-mini">'+avatarHtml(d)+"<h4>"+esc(d.name)+"</h4><p>"+esc(d.specialty)+
+      "<br>"+esc(d.clinic.split(",")[1]||"")+'</p><p class="rating">★ '+d.rating.toFixed(1)+
+      " <span>("+d.reviews+" reviews)</span></p>"+
+      '<button class="btn small block" style="margin-top:12px" data-book="'+d.id+'">Book · ₹'+d.fee+"</button></div>";
+  }).join("");
+}
+
+/* ---------- doctors tab ---------- */
+function renderChips(){
+  var specs=["All"];
+  DOCTORS.forEach(function(d){if(specs.indexOf(d.specialty)===-1)specs.push(d.specialty);});
+  $("specialtyChips").innerHTML=specs.map(function(s){
+    return '<button class="chip'+(state.specialty===s?" active":"")+'" data-chip="'+esc(s)+'">'+esc(s)+"</button>";
+  }).join("");
+}
+function filteredDoctors(){
+  var q=state.query.trim().toLowerCase();
+  return DOCTORS.filter(function(d){
+    var specOk=state.specialty==="All"||d.specialty===state.specialty;
+    var qOk=!q||(d.name+" "+d.specialty+" "+d.clinic).toLowerCase().indexOf(q)!==-1;
+    return specOk&&qOk;
+  });
+}
+function renderDoctors(){
+  var list=filteredDoctors();
+  $("resultCount").textContent=list.length+(list.length===1?" doctor":" doctors")+" found"+
+    (state.specialty!=="All"?" · "+state.specialty:"");
+  if(!list.length){
+    $("doctorList").innerHTML='<div class="card empty"><div class="big">🔍</div><h4>No doctors match that search</h4>'+
+      "<p>Try a different name, or clear the specialty filter.</p>"+
+      '<div style="height:14px"></div><button class="btn small" id="clearFiltersBtn">Clear search &amp; filters</button></div>';
+    var btn=$("clearFiltersBtn");
+    if(btn)btn.addEventListener("click",function(){
+      state.query="";state.specialty="All";$("doctorSearch").value="";renderChips();renderDoctors();
+    });
+    return;
+  }
+  $("doctorList").innerHTML=list.map(function(d){
+    var today=d.available==="Today";
+    return '<article class="card doc-card"><div class="doc-main">'+avatarHtml(d)+
+      '<div class="doc-info"><h4>'+esc(d.name)+"</h4><p>"+esc(d.specialty)+" · "+d.exp+" yrs experience</p>"+
+      "<p>📍 "+esc(d.clinic)+"</p>"+
+      '<div class="doc-tags"><span class="pill amber">★ '+d.rating.toFixed(1)+" ("+d.reviews+')</span>'+
+      '<span class="pill teal">'+esc(d.lang)+"</span></div></div></div>"+
+      '<div class="doc-foot"><div class="fee"><strong>₹'+d.fee+"</strong><small>consultation fee</small>"+
+      '<span class="avail'+(today?"":" later")+'"><i></i>'+(today?"Available today":"Next: tomorrow")+"</span></div>"+
+      '<button class="btn small" data-book="'+d.id+'">Book visit</button></div></article>';
+  }).join("");
+}
+
+/* ---------- appointments tab ---------- */
+function renderAppointments(){
+  var badge=$("apptBadge");
+  badge.textContent=state.appointments.length;
+  badge.style.display=state.appointments.length?"grid":"none";
+  if(!state.appointments.length){
+    $("appointmentList").innerHTML='<div class="card empty"><div class="big">🌿</div><h4>Nothing booked right now</h4>'+
+      "<p>Your upcoming visits will live here, with token numbers and directions.</p>"+
+      '<div style="height:14px"></div><button class="btn small" data-goto="doctors">Find a doctor</button></div>';
+    return;
+  }
+  $("appointmentList").innerHTML=state.appointments.map(function(a){
+    var d=doctorById(a.doctorId);
+    return '<article class="card appt-card"><div class="appt-head">'+avatarHtml(d)+
+      '<div class="grow"><h4 style="font-size:16px;color:var(--teal-900)">'+esc(d.name)+"</h4>"+
+      '<p style="font-size:13px;color:var(--muted);margin-top:2px">'+esc(d.specialty)+" · "+esc(d.clinic)+"</p></div>"+
+      '<span class="pill green">Confirmed</span></div>'+
+      '<div class="next-meta"><div><small>Date &amp; time</small><strong>'+esc(a.dateLabel)+" · "+esc(a.time)+"</strong></div>"+
+      "<div><small>Visit type</small><strong>"+esc(a.visit)+"</strong></div></div>"+
+      '<p class="token">🎟️ Token <strong>#'+a.token+"</strong> · Booking "+esc(a.id)+
+      (a.note?"<br>"+esc(a.note):"")+"</p>"+
+      '<div class="appt-actions"><button class="btn ghost small" data-reschedule="'+a.id+'">Reschedule</button>'+
+      '<button class="btn danger small" data-cancel="'+a.id+'">Cancel visit</button></div></article>';
+  }).join("");
+  renderNextAppointment();
+}
+
+/* ---------- reminders tab ---------- */
+function renderReminders(){
+  var total=state.reminders.length;
+  var done=state.reminders.filter(function(r){return r.taken;}).length;
+  $("ringNum").textContent=done+"/"+total;
+  var circumference=201;
+  $("ringBar").style.strokeDashoffset=total?String(circumference-(circumference*done/total)):String(circumference);
+  $("progressTitle").textContent=total&&done===total?"All doses done — shabash! 🎉":"Today's doses";
+  $("progressText").textContent=!total?"Add your first reminder below.":
+    done===total?"Every dose taken today. Your future self says thank you.":
+    (total-done)+" dose"+(total-done===1?"":"s")+" remaining today. We'll nudge you gently.";
+  $("reminderList").innerHTML=total?state.reminders.map(function(r){return medRowHtml(r,false);}).join(""):
+    '<div class="empty"><div class="big">💊</div><h4>No reminders yet</h4><p>Add one below and never miss a dose.</p></div>';
+  renderHomeMeds();
+}
+function toggleReminder(id){
+  state.reminders.forEach(function(r){
+    if(r.id===id){r.taken=!r.taken;toast(r.taken?"✓ "+r.name+" marked as taken":r.name+" marked as not taken");}
+  });
+  renderReminders();
+}
+function formatTimeInput(value){ /* "21:00" -> "09:00 PM" */
+  var parts=value.split(":"),h=parseInt(parts[0],10),m=parts[1]||"00";
+  var suffix=h>=12?"PM":"AM"; var h12=h%12; if(h12===0)h12=12;
+  return (h12<10?"0":"")+h12+":"+m+" "+suffix;
+}
+
+/* ---------- booking flow ---------- */
+function nextDays(count){
+  var days=[],now=new Date();
+  var dow=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  var mon=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  for(var i=0;i<count;i++){
+    var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
+    var label=(i===0?"Today":i===1?"Tomorrow":dow[d.getDay()])+", "+d.getDate()+" "+mon[d.getMonth()];
+    days.push({key:d.toDateString(),dow:i===0?"Today":dow[d.getDay()],day:d.getDate(),mon:mon[d.getMonth()],label:label});
+  }
+  return days;
+}
+function startBooking(doctorId){
+  var d=doctorById(doctorId); if(!d)return;
+  state.booking={doctor:d,visit:"Clinic visit",dateLabel:"",dateKey:"",time:""};
+  $("bookingDoctor").innerHTML=avatarHtml(d)+"<div><h4>"+esc(d.name)+"</h4><p>"+esc(d.specialty)+
+    " · "+esc(d.clinic)+"<br>★ "+d.rating.toFixed(1)+" · Fee ₹"+d.fee+"</p></div>";
+  var visits=document.querySelectorAll("#visitToggle .visit");
+  for(var i=0;i<visits.length;i++){
+    visits[i].classList.toggle("active",visits[i].getAttribute("data-visit")==="Clinic visit");
+  }
+  var days=nextDays(7);
+  state.booking.dateLabel=days[0].label; state.booking.dateKey=days[0].key;
+  $("dateRow").innerHTML=days.map(function(day,idx){
+    return '<button class="date-pill'+(idx===0?" active":"")+'" data-date="'+esc(day.label)+'" data-date-key="'+esc(day.key)+'">'+
+      "<small>"+day.dow+"</small><strong>"+day.day+"</strong><span>"+day.mon+"</span></button>";
+  }).join("");
+  renderSlots(); updateReviewBtn();
+  openOverlay("bookingOverlay");
+}
+function renderSlots(){
+  $("slotGrid").innerHTML=SLOTS.map(function(slot){
+    var booked=BOOKED_SLOTS.indexOf(slot)!==-1;
+    return '<button class="slot'+(state.booking.time===slot?" active":"")+'" data-slot="'+slot+'"'+
+      (booked?" disabled":"")+">"+slot+"</button>";
+  }).join("");
+}
+function updateReviewBtn(){
+  var btn=$("reviewBookingBtn"),b=state.booking;
+  if(b.time){
+    btn.disabled=false;
+    btn.textContent="Review · "+b.dateLabel+" at "+b.time+" →";
+  }else{
+    btn.disabled=true; btn.textContent="Select a time slot";
+  }
+}
+function showConfirm(){
+  var b=state.booking,d=b.doctor;
+  $("confirmSummary").innerHTML=
+    "<div><span>Doctor</span><strong>"+esc(d.name)+"</strong></div>"+
+    "<div><span>Specialty</span><strong>"+esc(d.specialty)+"</strong></div>"+
+    "<div><span>When</span><strong>"+esc(b.dateLabel)+" · "+esc(b.time)+"</strong></div>"+
+    "<div><span>Visit type</span><strong>"+esc(b.visit)+"</strong></div>"+
+    "<div><span>Where</span><strong>"+esc(b.visit==="Video consult"?"Video call link by SMS":d.clinic)+"</strong></div>"+
+    '<div class="total"><span>Pay at clinic</span><strong>₹'+d.fee+"</strong></div>";
+  closeOverlay("bookingOverlay");
+  openOverlay("confirmOverlay");
+}
+function confirmBooking(){
+  var b=state.booking,d=b.doctor;
+  var id="SP-"+Math.floor(1000+Math.random()*9000);
+  var token=Math.floor(3+Math.random()*18);
+  state.appointments.unshift({id:id,doctorId:d.id,dateLabel:b.dateLabel,time:b.time,visit:b.visit,token:token});
+  renderAppointments();
+  closeOverlay("confirmOverlay");
+  $("successText").textContent=d.name+" · "+b.dateLabel+" at "+b.time+" ("+b.visit+"). Token #"+token+". Details sent by SMS & WhatsApp.";
+  $("bookingId").textContent="Booking ID · "+id;
+  openOverlay("successOverlay");
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click",function(e){
+  var t=e.target;
+  var nav=t.closest("[data-tab]"); if(nav){switchTab(nav.getAttribute("data-tab"));return;}
+  var go=t.closest("[data-goto]"); if(go){switchTab(go.getAttribute("data-goto"));return;}
+  var spec=t.closest("[data-spec]");
+  if(spec){state.specialty=spec.getAttribute("data-spec");renderChips();renderDoctors();switchTab("doctors");return;}
+  var chip=t.closest("[data-chip]");
+  if(chip){state.specialty=chip.getAttribute("data-chip");renderChips();renderDoctors();return;}
+  var book=t.closest("[data-book]");
+  if(book){startBooking(parseInt(book.getAttribute("data-book"),10));return;}
+  var med=t.closest("[data-toggle-med]");
+  if(med){toggleReminder(parseInt(med.getAttribute("data-toggle-med"),10));return;}
+  var date=t.closest("[data-date]");
+  if(date){
+    state.booking.dateLabel=date.getAttribute("data-date");
+    state.booking.dateKey=date.getAttribute("data-date-key");
+    var pills=document.querySelectorAll(".date-pill");
+    for(var i=0;i<pills.length;i++)pills[i].classList.toggle("active",pills[i]===date);
+    updateReviewBtn(); return;
+  }
+  var slot=t.closest("[data-slot]");
+  if(slot&&!slot.disabled){state.booking.time=slot.getAttribute("data-slot");renderSlots();updateReviewBtn();return;}
+  var visit=t.closest("[data-visit]");
+  if(visit){
+    state.booking.visit=visit.getAttribute("data-visit");
+    var vs=document.querySelectorAll("#visitToggle .visit");
+    for(var j=0;j<vs.length;j++)vs[j].classList.toggle("active",vs[j]===visit);
+    return;
+  }
+  var cancel=t.closest("[data-cancel]");
+  if(cancel){
+    state.cancelId=cancel.getAttribute("data-cancel");
+    var appt=state.appointments.filter(function(a){return a.id===state.cancelId;})[0];
+    if(appt){
+      var d=doctorById(appt.doctorId);
+      $("cancelText").textContent="Cancel your visit with "+d.name+" on "+appt.dateLabel+" at "+appt.time+"? This slot will be released for other patients.";
+    }
+    openOverlay("cancelOverlay"); return;
+  }
+  var resched=t.closest("[data-reschedule]");
+  if(resched){
+    var appt2=state.appointments.filter(function(a){return a.id===resched.getAttribute("data-reschedule");})[0];
+    if(appt2){toast("Pick a new slot — we'll move your visit");startBooking(appt2.doctorId);}
+    return;
+  }
+  var closer=t.closest("[data-close]");
+  if(closer){closeOverlay(closer.getAttribute("data-close"));return;}
+  /* tap on dimmed backdrop closes sheet/modals */
+  if(t.classList&&t.classList.contains("overlay")){t.classList.remove("open");}
+});
+
+$("doctorSearch").addEventListener("input",function(e){state.query=e.target.value;renderDoctors();});
+$("heroBookBtn").addEventListener("click",function(){switchTab("doctors");});
+$("bellBtn").addEventListener("click",function(){toast("🔔 Reminder: Vitamin D3 at 01:00 PM");});
+$("reviewBookingBtn").addEventListener("click",showConfirm);
+$("backToSlotsBtn").addEventListener("click",function(){closeOverlay("confirmOverlay");openOverlay("bookingOverlay");});
+$("confirmBookingBtn").addEventListener("click",confirmBooking);
+$("viewAppointmentsBtn").addEventListener("click",function(){closeOverlay("successOverlay");switchTab("appointments");});
+$("confirmCancelBtn").addEventListener("click",function(){
+  state.appointments=state.appointments.filter(function(a){return a.id!==state.cancelId;});
+  state.cancelId=null; closeOverlay("cancelOverlay"); renderAppointments();
+  toast("Appointment cancelled. Take care 💚");
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){
+    ["bookingOverlay","confirmOverlay","successOverlay","cancelOverlay"].forEach(closeOverlay);
+  }
+});
+
+$("addReminderForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var name=$("medName").value.trim(),dose=$("medDose").value.trim(),
+      time=$("medTime").value,forWhom=$("medFor").value,err=$("reminderError");
+  if(!name||!time){
+    err.textContent="Please add a medicine name and a time.";
+    err.classList.add("show"); return;
+  }
+  err.classList.remove("show");
+  state.reminders.push({
+    id:Date.now(),name:name,dose:dose||"1 dose",
+    time:formatTimeInput(time),forWhom:forWhom,taken:false
+  });
+  $("medName").value="";$("medDose").value="";
+  renderReminders();
+  toast("💊 Reminder added for "+forWhom+" at "+formatTimeInput(time));
+});
+
+/* ---------- init ---------- */
+(function init(){
+  var now=new Date(),h=now.getHours(),m=now.getMinutes();
+  var h12=h%12; if(h12===0)h12=12;
+  $("clock").textContent=h12+":"+(m<10?"0":"")+m;
+  renderSpecialties(); renderNextAppointment(); renderHomeDoctors();
+  renderChips(); renderDoctors(); renderAppointments(); renderReminders();
+})();
+</script>
+</body>
+</html>
